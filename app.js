@@ -81,3 +81,32 @@ setInterval(() => {
   document.querySelectorAll('.tm').forEach(e => e.textContent = ago(Number(e.dataset.ts)));
   if (document.getElementById('arch').value === 'live') loadArch('live');
 }, 30000);
+// 1. ضبط ساعة دمشق الرسمية بدقة تامة (02:49) عبر خادم الإنترنت
+let srvDiff = 0;
+fetch(location.href, { method: 'HEAD', cache: 'no-store' }).then(r => {
+  const dt = r.headers.get('Date');
+  if (dt) srvDiff = new Date(dt).getTime() - Date.now();
+}).catch(() => {});
+
+setInterval(() => {
+  const realUtc = Date.now() + srvDiff;
+  const dam = new Date(realUtc + 3 * 3600000);
+  const hh = String(dam.getUTCHours()).padStart(2, '0');
+  const mm = String(dam.getUTCMinutes()).padStart(2, '0');
+  const ss = String(dam.getUTCSeconds()).padStart(2, '0');
+  const c = document.getElementById('clk');
+  if (c) c.textContent = 'دمشق ' + hh + ':' + mm + ':' + ss;
+}, 250);
+
+// 2. التأكد من تحميل الأخبار وعرض رسالة واضحة إن لم يكتمل الجلب بعد
+fetch('news.json?v=' + Date.now()).then(r => {
+  if (!r.ok) throw new Error('no news');
+  return r.json();
+}).then(d => {
+  rows = d;
+  setCat(cur);
+  const mq = document.getElementById('mq');
+  if (mq && d.length) mq.innerHTML = d.slice(0, 12).map(a => '🔴 ' + a.title).join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
+}).catch(() => {
+  document.getElementById('gd').innerHTML = '<p style="text-align:center;padding:40px;font-weight:bold;">جاري جلب الأخبار من المصادر... أعد تشغيل Ghaba News Update من Actions ثم حدّث الصفحة.</p>';
+});
