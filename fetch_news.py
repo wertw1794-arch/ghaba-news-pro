@@ -41,14 +41,17 @@ def scrape_rates():
         txt = BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True)
         u = re.search(r"دولار أمريكي\s*(\d[\d,.]+)\s*(\d[\d,.]+)", txt)
         e = re.search(r"يورو\s*(\d[\d,.]+)\s*(\d[\d,.]+)", txt)
-        if u: old["usd"] = f"مبيع {u.group(1)} | شراء {u.group(2)}"
-        if e: old["eur"] = f"مبيع {e.group(1)} | شراء {e.group(2)}"
+        if u:
+            old["usd"] = f"مبيع {u.group(1)} | شراء {u.group(2)}"
+        if e:
+            old["eur"] = f"مبيع {e.group(1)} | شراء {e.group(2)}"
     except Exception:
         pass
     try:
         rg = requests.get("https://sp-today.com", headers=HDR, timeout=12)
         mg = re.search(r"عيار\s*21.*?(\d{1,3}(?:,\d{3})+)", rg.text, re.S)
-        if mg: old["gold"] = f"{mg.group(1)} ل.س"
+        if mg:
+            old["gold"] = f"{mg.group(1)} ل.س"
     except Exception:
         pass
     old["updated"] = datetime.now(timezone.utc).isoformat()
@@ -57,10 +60,12 @@ def scrape_rates():
 def find_image(entry, url):
     if entry.get("media_content"):
         u = entry.media_content[0].get("url", "")
-        if u.startswith("http"): return u
+        if u.startswith("http"):
+            return u
     if entry.get("media_thumbnail"):
         u = entry.media_thumbnail[0].get("url", "")
-        if u.startswith("http"): return u
+        if u.startswith("http"):
+            return u
     for lk in entry.get("links", []):
         if str(lk.get("type", "")).startswith("image/") and str(lk.get("href", "")).startswith("http"):
             return lk["href"]
@@ -86,7 +91,8 @@ def pull_feed(item):
         for row in parsed.entries[:15]:
             t = row.get("title", "").strip()
             u = row.get("link", "").strip()
-            if not t or not u: continue
+            if not t or not u:
+                continue
             desc = BeautifulSoup(row.get("summary", row.get("description", "")), "html.parser").get_text(" ", strip=True)[:260]
             st = row.get("published_parsed") or row.get("updated_parsed")
             epoch = int(calendar.timegm(st)) if st else int(time.time())
@@ -103,36 +109,13 @@ def pull_feed(item):
         pass
     return out
 
-def main():
-    scrape_rates()
-    os.makedirs("archive", exist_ok=True)
-    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    path = f"archive/{day}.json"
-    saved = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
-    seen = {x["id"] for x in saved}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
-        for batch in ex.map(pull_feed, FEEDS):
-            for art in batch:
-                if art["id"] not in seen:
-                    saved.append(art)
-                    seen.add(art["id"])
-    saved.sort(key=lambda x: x.get("ts", 0), reverse=True)
-    json.dump(saved, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    json.dump(saved[:250], open("news.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    days = sorted([f[:-5] for f in os.listdir("archive") if f.endswith(".json") and f != "index.json"], reverse=True)
-    json.dump(days, open("archive/index.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-
-if __name__ == "__main__":
-    main()
 def build_html():
     css = """
     :root{--p:#0b4f32;--a:#10b981;--bg:#f4f7f5;--c:#fff;--t:#1e293b;--m:#64748b;--b:#e2e8f0}
-    body.dark{--bg:#0f172a;--c:#1e293b;--t:#f1f5f9;--m:#94a3b8;--b:#334155}
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
     body{background:var(--bg);color:var(--t);line-height:1.6}
     header{background:linear-gradient(135deg,#073823,var(--p));color:#fff;padding:16px}
     .hi{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
-    .hl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
     .rb{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 14px;font-size:12.5px;min-width:240px}
     .clk{background:#fde047;color:#1e293b;padding:2px 8px;border-radius:6px;font-weight:800;display:block;text-align:center;margin-bottom:4px;direction:ltr}
     nav{background:var(--c);position:sticky;top:0;z-index:99;overflow-x:auto;white-space:nowrap;padding:10px;text-align:center;border-bottom:1px solid var(--b)}
@@ -157,18 +140,10 @@ def build_html():
     .mh{padding:12px 18px;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center}
     """
     lt, gt = chr(60), chr(62)
-    tag = lambda name, inner="", attr="": f"{lt}{name}{' '+attr if attr else ''}{gt}{inner}{lt}/{name}{gt}"
-    head = tag("meta", "", 'charset="UTF-8"') + tag("title", "الغابة نيوز | Ghaba News") + tag("style", css)
+    head = f'{lt}meta charset="UTF-8"{gt}{lt}meta name="viewport" content="width=device-width,initial-scale=1"{gt}{lt}title{gt}الغابة نيوز | Ghaba News{lt}/title{gt}{lt}style{gt}{css}{lt}/style{gt}'
     cats = ["الكل","أخبار سوريا","سياسة","عالمي","اقتصاد","طب وصحة","رياضة","تكنولوجيا","تريندات منوعات"]
     nav_btns = "".join(f'{lt}button class="{"active" if c=="الكل" else ""}" onclick="setCat(\'{c}\',this)"{gt}{c}{lt}/button{gt}' for c in cats)
     arch_sel = f'{lt}select id="arch" onchange="loadArch(this.value)"{gt}{lt}option value="live"{gt}📅 أرشيف اليوم{lt}/option{gt}{lt}/select{gt}'
     hdr = f'{lt}header{gt}{lt}div class="hi"{gt}{lt}div{gt}{lt}h1{gt}الغابة نيوز | Ghaba News{lt}/h1{gt}{lt}/div{gt}{lt}div class="rb"{gt}{lt}span class="clk" id="clk"{gt}--:--:--{lt}/span{gt}{lt}div{gt}💵 الدولار: {lt}b id="u"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}div{gt}💶 اليورو: {lt}b id="e"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}div{gt}🪙 الذهب 21: {lt}b id="g"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}/div{gt}{lt}/div{gt}{lt}/header{gt}'
     nav = f'{lt}nav id="nb"{gt}{nav_btns}{arch_sel}{lt}/nav{gt}'
     main_box = f'{lt}div class="box"{gt}{lt}div class="tk"{gt}{lt}div class="tkl"{gt}عاجل{lt}/div{gt}{lt}marquee id="mq" direction="right" scrollamount="5" style="flex:1;padding:10px;font-weight:700"{gt}جاري التحميل...{lt}/marquee{gt}{lt}/div{gt}{lt}div class="grid" id="gd"{gt}{lt}/div{gt}{lt}/div{gt}'
-    modal = f'{lt}div class="mdl" id="md" onclick="if(event.target===this)clsM()"{gt}{lt}div class="mc"{gt}{lt}div class="mh"{gt}{lt}span id="mc"{gt}{lt}/span{gt}{lt}button onclick="clsM()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer"{gt}&times;{lt}/button{gt}{lt}/div{gt}{lt}div style="padding:18px"{gt}{lt}img id="mi" style="width:100%;max-height:380px;object-fit:cover;border-radius:8px;margin-bottom:12px"{gt}{lt}h2 id="mt" style="margin-bottom:10px"{gt}{lt}/h2{gt}{lt}p id="mdsc" style="line-height:1.8;margin-bottom:14px"{gt}{lt}/p{gt}{lt}a id="ml" target="_blank" style="color:var(--a);font-weight:700"{gt}المصدر الأصلي ↗{lt}/a{gt}{lt}/div{gt}{lt}/div{gt}{lt}/div{gt}'
-
-        scr = f'{lt}script src="app.js"{gt}{lt}/script{gt}'
-    open("index.html", "w", encoding="utf-8").write(f'{lt}!DOCTYPE html{gt}{lt}html lang="ar" dir="rtl"{gt}{lt}head{gt}{head}{lt}/head{gt}{lt}body{gt}{hdr}{nav}{main_box}{modal}{scr}{lt}/body{gt}{lt}/html{gt}')
-
-build_html()
-
