@@ -3,7 +3,8 @@ const defImg = 'https://placehold.co';
 
 setInterval(() => {
   const d = new Date();
-  document.getElementById('clk').textContent = 'دمشق ' + d.toTimeString().slice(0, 8);
+  const c = document.getElementById('clk');
+  if (c) c.textContent = 'دمشق ' + d.toTimeString().slice(0, 8);
 }, 500);
 
 function ago(ts) {
@@ -16,6 +17,7 @@ function ago(ts) {
   const h = Math.floor(m / 60);
   return h < 24 ? 'منذ ' + h + ' ساعة' : 'منذ ' + Math.floor(h / 24) + ' يوم';
 }
+
 function draw(items) {
   const g = document.getElementById('gd');
   g.innerHTML = '';
@@ -27,6 +29,7 @@ function draw(items) {
     g.appendChild(c);
   });
 }
+
 function openM(it, bk) {
   document.getElementById('mc').textContent = it.category + ' • ' + it.source;
   document.getElementById('mi').src = it.image || defImg;
@@ -55,7 +58,11 @@ function setCat(c, b) {
 
 function loadArch(v) {
   const f = v === 'live' ? 'news.json?t=' + Date.now() : 'archive/' + v + '.json?t=' + Date.now();
-  3. fetch(f).then(r => r.json()).then(d => { rows = d; setCat(cur); document.getElementById('mq').innerHTML = d.slice(0, 12).map(a => '🔴 ' + a.title).join(' &nbsp;&nbsp;•&nbsp;&nbsp; '); });
+  fetch(f).then(r => r.json()).then(d => {
+    rows = d;
+    setCat(cur);
+    document.getElementById('mq').innerHTML = d.slice(0, 12).map(a => '🔴 ' + a.title).join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
+  });
 }
 
 fetch('rates.json?t=' + Date.now()).then(r => r.json()).then(d => {
