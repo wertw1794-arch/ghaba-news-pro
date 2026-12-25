@@ -55,7 +55,7 @@ function setCat(c, b) {
 
 function loadArch(v) {
   const f = v === 'live' ? 'news.json?t=' + Date.now() : 'archive/' + v + '.json?t=' + Date.now();
-  fetch(f).then(r => r.json()).then(d => { rows = d; setCat(cur); });
+  3. fetch(f).then(r => r.json()).then(d => { rows = d; setCat(cur); document.getElementById('mq').innerHTML = d.slice(0, 12).map(a => '🔴 ' + a.title).join(' &nbsp;&nbsp;•&nbsp;&nbsp; '); });
 }
 
 fetch('rates.json?t=' + Date.now()).then(r => r.json()).then(d => {
