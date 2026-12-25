@@ -147,3 +147,29 @@ def build_html():
     hdr = f'{lt}header{gt}{lt}div class="hi"{gt}{lt}div{gt}{lt}h1{gt}الغابة نيوز | Ghaba News{lt}/h1{gt}{lt}/div{gt}{lt}div class="rb"{gt}{lt}span class="clk" id="clk"{gt}--:--:--{lt}/span{gt}{lt}div{gt}💵 الدولار: {lt}b id="u"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}div{gt}💶 اليورو: {lt}b id="e"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}div{gt}🪙 الذهب 21: {lt}b id="g"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}/div{gt}{lt}/div{gt}{lt}/header{gt}'
     nav = f'{lt}nav id="nb"{gt}{nav_btns}{arch_sel}{lt}/nav{gt}'
     main_box = f'{lt}div class="box"{gt}{lt}div class="tk"{gt}{lt}div class="tkl"{gt}عاجل{lt}/div{gt}{lt}marquee id="mq" direction="right" scrollamount="5" style="flex:1;padding:10px;font-weight:700"{gt}جاري التحميل...{lt}/marquee{gt}{lt}/div{gt}{lt}div class="grid" id="gd"{gt}{lt}/div{gt}{lt}/div{gt}'
+    modal = f'{lt}div class="mdl" id="md" onclick="if(event.target===this)clsM()"{gt}{lt}div class="mc"{gt}{lt}div class="mh"{gt}{lt}span id="mc"{gt}{lt}/span{gt}{lt}button onclick="clsM()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer"{gt}&times;{lt}/button{gt}{lt}/div{gt}{lt}div style="padding:18px"{gt}{lt}img id="mi" style="width:100%;max-height:380px;object-fit:cover;border-radius:8px;margin-bottom:12px"{gt}{lt}h2 id="mt" style="margin-bottom:10px"{gt}{lt}/h2{gt}{lt}p id="mdsc" style="line-height:1.8;margin-bottom:14px"{gt}{lt}/p{gt}{lt}a id="ml" target="_blank" style="color:var(--a);font-weight:700"{gt}المصدر الأصلي ↗{lt}/a{gt}{lt}/div{gt}{lt}/div{gt}{lt}/div{gt}'
+    scr = f'{lt}script src="app.js"{gt}{lt}/script{gt}'
+    open("index.html", "w", encoding="utf-8").write(f'{lt}!DOCTYPE html{gt}{lt}html lang="ar" dir="rtl"{gt}{lt}head{gt}{head}{lt}/head{gt}{lt}body{gt}{hdr}{nav}{main_box}{modal}{scr}{lt}/body{gt}{lt}/html{gt}')
+
+def main():
+    scrape_rates()
+    build_html()
+    os.makedirs("archive", exist_ok=True)
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    path = f"archive/{day}.json"
+    saved = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
+    seen = {x["id"] for x in saved}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+        for batch in ex.map(pull_feed, FEEDS):
+            for art in batch:
+                if art["id"] not in seen:
+                    saved.append(art)
+                    seen.add(art["id"])
+    saved.sort(key=lambda x: x.get("ts", 0), reverse=True)
+    json.dump(saved, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    json.dump(saved[:250], open("news.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    days = sorted([f[:-5] for f in os.listdir("archive") if f.endswith(".json") and f != "index.json"], reverse=True)
+    json.dump(days, open("archive/index.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+if __name__ == "__main__":
+    main()
