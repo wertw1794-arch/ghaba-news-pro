@@ -167,6 +167,8 @@ def build_html():
     main_box = f'{lt}div class="box"{gt}{lt}div class="tk"{gt}{lt}div class="tkl"{gt}عاجل{lt}/div{gt}{lt}marquee id="mq" direction="right" scrollamount="5" style="flex:1;padding:10px;font-weight:700"{gt}جاري التحميل...{lt}/marquee{gt}{lt}/div{gt}{lt}div class="grid" id="gd"{gt}{lt}/div{gt}{lt}/div{gt}'
     modal = f'{lt}div class="mdl" id="md" onclick="if(event.target===this)clsM()"{gt}{lt}div class="mc"{gt}{lt}div class="mh"{gt}{lt}span id="mc"{gt}{lt}/span{gt}{lt}button onclick="clsM()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer"{gt}&times;{lt}/button{gt}{lt}/div{gt}{lt}div style="padding:18px"{gt}{lt}img id="mi" style="width:100%;max-height:380px;object-fit:cover;border-radius:8px;margin-bottom:12px"{gt}{lt}h2 id="mt" style="margin-bottom:10px"{gt}{lt}/h2{gt}{lt}p id="mdsc" style="line-height:1.8;margin-bottom:14px"{gt}{lt}/p{gt}{lt}a id="ml" target="_blank" style="color:var(--a);font-weight:700"{gt}المصدر الأصلي ↗{lt}/a{gt}{lt}/div{gt}{lt}/div{gt}{lt}/div{gt}'
 
-    open("index.html", "w", encoding="utf-8").write(f'<!DOCTYPE html>{lt}html lang="ar" dir="rtl"{gt}{lt}head{gt}{head}{lt}/head{gt}{lt}body{gt}{hdr}{nav}{main_box}{modal}{lt}script src="app.js"{gt}{lt}/script{gt}{lt}/body{gt}{lt}/html{gt}')
+        scr = f'{lt}script src="app.js"{gt}{lt}/script{gt}'
+    open("index.html", "w", encoding="utf-8").write(f'{lt}!DOCTYPE html{gt}{lt}html lang="ar" dir="rtl"{gt}{lt}head{gt}{head}{lt}/head{gt}{lt}body{gt}{hdr}{nav}{main_box}{modal}{scr}{lt}/body{gt}{lt}/html{gt}')
 
 build_html()
+
