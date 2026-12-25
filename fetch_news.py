@@ -124,3 +124,49 @@ def main():
 
 if __name__ == "__main__":
     main()
+def build_html():
+    css = """
+    :root{--p:#0b4f32;--a:#10b981;--bg:#f4f7f5;--c:#fff;--t:#1e293b;--m:#64748b;--b:#e2e8f0}
+    body.dark{--bg:#0f172a;--c:#1e293b;--t:#f1f5f9;--m:#94a3b8;--b:#334155}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+    body{background:var(--bg);color:var(--t);line-height:1.6}
+    header{background:linear-gradient(135deg,#073823,var(--p));color:#fff;padding:16px}
+    .hi{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+    .hl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .rb{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 14px;font-size:12.5px;min-width:240px}
+    .clk{background:#fde047;color:#1e293b;padding:2px 8px;border-radius:6px;font-weight:800;display:block;text-align:center;margin-bottom:4px;direction:ltr}
+    nav{background:var(--c);position:sticky;top:0;z-index:99;overflow-x:auto;white-space:nowrap;padding:10px;text-align:center;border-bottom:1px solid var(--b)}
+    nav button,nav select{background:transparent;border:1px solid transparent;padding:6px 13px;margin:0 2px;font-size:13.5px;font-weight:700;color:var(--t);border-radius:20px;cursor:pointer}
+    nav button.active{background:var(--p);color:#fff}
+    nav select{border-color:var(--b);background:var(--bg)}
+    .box{max-width:1200px;margin:16px auto;padding:0 14px}
+    .tk{background:var(--c);border:1px solid var(--b);border-bottom:3px solid var(--a);display:flex;align-items:center;border-radius:10px;overflow:hidden;margin-bottom:18px}
+    .tkl{background:#dc2626;color:#fff;padding:10px 14px;font-weight:800;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+    .card{background:var(--c);border-radius:12px;overflow:hidden;border:1px solid var(--b);display:flex;flex-direction:column}
+    .card img{width:100%;height:195px;object-fit:cover;background:#1e293b}
+    .cb{padding:14px;flex:1;display:flex;flex-direction:column}
+    .bdg{align-self:flex-start;background:#d1fae5;color:#065f46;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:12px;margin-bottom:8px}
+    .card h3{font-size:16.5px;margin-bottom:8px}
+    .card p{font-size:13.5px;color:var(--m);margin-bottom:12px;flex:1}
+    .cf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--b);padding-top:10px}
+    .btn{background:var(--p);color:#fff;border:none;padding:6px 13px;border-radius:8px;font-weight:700;cursor:pointer}
+    .tm{color:var(--a);font-weight:700;font-size:12px;display:block}
+    .mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:999;padding:14px;overflow-y:auto}
+    .mc{background:var(--c);max-width:760px;margin:20px auto;border-radius:14px;overflow:hidden}
+    .mh{padding:12px 18px;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center}
+    """
+    lt, gt = chr(60), chr(62)
+    tag = lambda name, inner="", attr="": f"{lt}{name}{' '+attr if attr else ''}{gt}{inner}{lt}/{name}{gt}"
+    head = tag("meta", "", 'charset="UTF-8"') + tag("title", "الغابة نيوز | Ghaba News") + tag("style", css)
+    cats = ["الكل","أخبار سوريا","سياسة","عالمي","اقتصاد","طب وصحة","رياضة","تكنولوجيا","تريندات منوعات"]
+    nav_btns = "".join(f'{lt}button class="{"active" if c=="الكل" else ""}" onclick="setCat(\'{c}\',this)"{gt}{c}{lt}/button{gt}' for c in cats)
+    arch_sel = f'{lt}select id="arch" onchange="loadArch(this.value)"{gt}{lt}option value="live"{gt}📅 أرشيف اليوم{lt}/option{gt}{lt}/select{gt}'
+    hdr = f'{lt}header{gt}{lt}div class="hi"{gt}{lt}div{gt}{lt}h1{gt}الغابة نيوز | Ghaba News{lt}/h1{gt}{lt}/div{gt}{lt}div class="rb"{gt}{lt}span class="clk" id="clk"{gt}--:--:--{lt}/span{gt}{lt}div{gt}💵 الدولار: {lt}b id="u"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}div{gt}💶 اليورو: {lt}b id="e"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}div{gt}🪙 الذهب 21: {lt}b id="g"{gt}...{lt}/b{gt}{lt}/div{gt}{lt}/div{gt}{lt}/div{gt}{lt}/header{gt}'
+    nav = f'{lt}nav id="nb"{gt}{nav_btns}{arch_sel}{lt}/nav{gt}'
+    main_box = f'{lt}div class="box"{gt}{lt}div class="tk"{gt}{lt}div class="tkl"{gt}عاجل{lt}/div{gt}{lt}marquee id="mq" direction="right" scrollamount="5" style="flex:1;padding:10px;font-weight:700"{gt}جاري التحميل...{lt}/marquee{gt}{lt}/div{gt}{lt}div class="grid" id="gd"{gt}{lt}/div{gt}{lt}/div{gt}'
+    modal = f'{lt}div class="mdl" id="md" onclick="if(event.target===this)clsM()"{gt}{lt}div class="mc"{gt}{lt}div class="mh"{gt}{lt}span id="mc"{gt}{lt}/span{gt}{lt}button onclick="clsM()" style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer"{gt}&times;{lt}/button{gt}{lt}/div{gt}{lt}div style="padding:18px"{gt}{lt}img id="mi" style="width:100%;max-height:380px;object-fit:cover;border-radius:8px;margin-bottom:12px"{gt}{lt}h2 id="mt" style="margin-bottom:10px"{gt}{lt}/h2{gt}{lt}p id="mdsc" style="line-height:1.8;margin-bottom:14px"{gt}{lt}/p{gt}{lt}a id="ml" target="_blank" style="color:var(--a);font-weight:700"{gt}المصدر الأصلي ↗{lt}/a{gt}{lt}/div{gt}{lt}/div{gt}{lt}/div{gt}'
+
+    open("index.html", "w", encoding="utf-8").write(f'<!DOCTYPE html>{lt}html lang="ar" dir="rtl"{gt}{lt}head{gt}{head}{lt}/head{gt}{lt}body{gt}{hdr}{nav}{main_box}{modal}{lt}script src="app.js"{gt}{lt}/script{gt}{lt}/body{gt}{lt}/html{gt}')
+
+build_html()
