@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 FEEDS = [
     ("تلفزيون سوريا", "https://syria.tv", "أخبار سوريا"),
     ("عنب بلدي", "https://enabbaladi.net", "أخبار سوريا"),
+    ("وكالة سانا", "https://sana.sy", "أخبار سوريا"),
     ("الجزيرة", "https://aljazeera.net", "سياسة"),
     ("فرانس 24", "https://france24.com", "سياسة"),
     ("العربي الجديد", "https://alaraby.co.uk", "سياسة"),
@@ -24,6 +25,7 @@ FEEDS = [
     ("سيدتي", "https://sayidaty.net", "تريندات منوعات"),
     ("فوشيا", "https://foochia.com", "تريندات منوعات"),
 ]
+
 
 SYRIA_RE = re.compile(r"سوريا|سوري|دمشق|حلب|حمص|حماة|اللاذقية|طرطوس|إدلب|درعا|السويداء|دير الزور|الحسكة|الرقة|القنيطرة|تدمر|منبج|عفرين|الليرة السورية|سانا")
 HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0"}
