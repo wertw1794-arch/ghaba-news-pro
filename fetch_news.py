@@ -38,7 +38,7 @@ def scrape_rates():
         except Exception:
             pass
     try:
-        r = requests.get("https://syria.tv", headers=HDR, timeout=12)
+        r = requests.get("https://sp-today.com" + "/currency/us_dollar", headers=HDR, timeout=12)
         txt = BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True)
         u = re.search(r"دولار أمريكي\s*(\d[\d,.]+)\s*(\d[\d,.]+)", txt)
         e = re.search(r"يورو\s*(\d[\d,.]+)\s*(\d[\d,.]+)", txt)
@@ -47,7 +47,7 @@ def scrape_rates():
     except Exception:
         pass
     try:
-        rg = requests.get("https://sp-today.com", headers=HDR, timeout=10)
+        rg = requests.get("https://sp-today.com" + "/gold", headers=HDR, timeout=10)
         mg = re.search(r"عيار\s*21.*?(\d{1,3}(?:,\d{3})+)", rg.text, re.S)
         if mg: old["gold"] = f"{mg.group(1)} ل.س"
     except Exception:
